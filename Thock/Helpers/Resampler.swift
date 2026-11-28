@@ -43,7 +43,8 @@ enum Resampler {
         while written < outFrames {
             let frame = Int(pos)
             if frame >= frameCount { break }
-            let fraction = Float(pos - Double(frame))
+            // Hold the final sample until playback reaches the end of the buffer.
+            let fraction: Float = frame == last ? 0 : Float(pos - Double(frame))
             // The first and last frames stand in for the neighbours they lack
             let before = max(frame - 1, 0) * channels
             let a = frame * channels

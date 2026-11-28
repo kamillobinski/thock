@@ -39,6 +39,11 @@ struct ResamplerTests {
         }
     }
 
+    @Test func holdsTheFinalSampleUntilPlaybackEnds() {
+        let output = resample([1, 0], rate: 0.5, frames: 8)
+        #expect(output == [1, 0.5, 0, 0])
+    }
+
     @Test func stopsAtTheEndOfTheSource() {
         let output = resample([1, 1, 1, 1], rate: 0.5, frames: 32)
         #expect(output.count == 8)
