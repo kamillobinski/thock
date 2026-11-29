@@ -1,0 +1,32 @@
+name: Thock CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit and UI tests
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.2'
+
+      - name: Run Thock tests
+        run: |
+          xcodebuild test \
+            -project Thock.xcodeproj \
+            -scheme Thock \
+            -destination 'platform=macOS' \
+            CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=""
