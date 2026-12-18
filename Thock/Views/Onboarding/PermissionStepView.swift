@@ -1,17 +1,16 @@
 import SwiftUI
-import ApplicationServices
 
 @available(macOS 14.0, *)
 @Observable
-final class AccessibilityPermissionWatcher {
-    private(set) var isGranted = AccessibilityPermissionWatcher.isTrusted()
+final class InputMonitoringPermissionWatcher {
+    private(set) var isGranted = InputMonitoringPermissionWatcher.isTrusted()
     private(set) var didOpenSettings = false
     @ObservationIgnored private var timer: Timer?
 
     init() {
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             guard let self else { return }
-            let granted = AccessibilityPermissionWatcher.isTrusted()
+            let granted = InputMonitoringPermissionWatcher.isTrusted()
             if granted != self.isGranted { self.isGranted = granted }
         }
     }
@@ -22,22 +21,18 @@ final class AccessibilityPermissionWatcher {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "onboardingSimulateNoAccess") { return false }
         #endif
-        return AXIsProcessTrusted()
+        return PermissionHelper.isInputMonitoringGranted()
     }
 
     func requestAccess() {
         didOpenSettings = true
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: false] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
-        if let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
-        }
+        PermissionHelper.requestInputMonitoring()
     }
 }
 
 @available(macOS 14.0, *)
 struct PermissionStepView: View {
-    let watcher: AccessibilityPermissionWatcher
+    let watcher: InputMonitoringPermissionWatcher
     @State private var audio = OnboardingAudio.shared
 
     private enum RowState { case done, active, pending }
