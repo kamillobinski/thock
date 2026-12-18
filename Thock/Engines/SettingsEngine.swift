@@ -51,14 +51,19 @@ final class SettingsEngine {
     
     @discardableResult
     func toggleCleaningMode() -> Bool {
-        let newState = !SettingsManager.shared.isCleaningMode
-        SettingsManager.shared.isCleaningMode = newState
-        NotificationCenter.default.post(name: .cleaningModeDidChange, object: nil)
-        return newState
+        setCleaningMode(!SettingsManager.shared.isCleaningMode)
+        return SettingsManager.shared.isCleaningMode
     }
     
+    /// Blocking keys needs Accessibility, unlike playing sounds. Without it,
+    /// cleaning mode stays off and Thock asks for access instead.
     func setCleaningMode(_ enabled: Bool) {
-        SettingsManager.shared.isCleaningMode = enabled
+        if enabled && !PermissionHelper.isAccessibilityGranted() {
+            PermissionHelper.requestAccessibility()
+            SettingsManager.shared.isCleaningMode = false
+        } else {
+            SettingsManager.shared.isCleaningMode = enabled
+        }
         NotificationCenter.default.post(name: .cleaningModeDidChange, object: nil)
     }
     

@@ -24,7 +24,7 @@ struct OnboardingView: View {
 
     @State private var step: OnboardingStep = OnboardingStep(rawValue: UserDefaults.standard.integer(forKey: "onboardingStartStep")) ?? .welcome
     @State private var forward = true
-    @State private var permission = AccessibilityPermissionWatcher()
+    @State private var permission = InputMonitoringPermissionWatcher()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
