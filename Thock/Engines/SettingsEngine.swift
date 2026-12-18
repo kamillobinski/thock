@@ -44,6 +44,11 @@ final class SettingsEngine {
     }
     
     // MARK: - Cleaning Mode
+
+    /// Accessibility check and request used by cleaning mode. Tests replace
+    /// them so they never depend on, or open, System Settings.
+    var isAccessibilityGranted: () -> Bool = PermissionHelper.isAccessibilityGranted
+    var requestAccessibility: () -> Void = PermissionHelper.requestAccessibility
     
     func isCleaningModeEnabled() -> Bool {
         return SettingsManager.shared.isCleaningMode
@@ -58,8 +63,8 @@ final class SettingsEngine {
     /// Blocking keys needs Accessibility, unlike playing sounds. Without it,
     /// cleaning mode stays off and Thock asks for access instead.
     func setCleaningMode(_ enabled: Bool) {
-        if enabled && !PermissionHelper.isAccessibilityGranted() {
-            PermissionHelper.requestAccessibility()
+        if enabled && !isAccessibilityGranted() {
+            requestAccessibility()
             SettingsManager.shared.isCleaningMode = false
         } else {
             SettingsManager.shared.isCleaningMode = enabled
