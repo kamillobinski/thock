@@ -394,6 +394,17 @@ class MenuBarController {
         autoMuteOnMusicPlaybackItem.state = SettingsEngine.shared.isAutoMuteOnMusicPlaybackEnabled() ? .on : .off
         autoMuteOnMusicPlaybackItem.target = self
         subMenu.addItem(autoMuteOnMusicPlaybackItem)
+
+        if MicrophoneMonitor.isSupported {
+            let microphoneItem = NSMenuItem(
+                title: L10n.autoMuteOnMicrophoneUse,
+                action: #selector(toggleAutoMuteOnMicrophoneUse(_:)),
+                keyEquivalent: ""
+            )
+            microphoneItem.state = SettingsEngine.shared.isAutoMuteOnMicrophoneUseEnabled() ? .on : .off
+            microphoneItem.target = self
+            subMenu.addItem(microphoneItem)
+        }
         
         // Key overlay (floating on-screen keyboard) submenu
         let keyOverlayMenuItem = NSMenuItem(
@@ -562,6 +573,10 @@ class MenuBarController {
         sender.state = SettingsEngine.shared.toggleAutoMuteOnMusicPlayback() ? .on : .off
     }
     
+    @objc private func toggleAutoMuteOnMicrophoneUse(_ sender: NSMenuItem) {
+        sender.state = SettingsEngine.shared.toggleAutoMuteOnMicrophoneUse() ? .on : .off
+    }
+
     @objc private func toggleKeyOverlay(_ sender: NSMenuItem) {
         sender.state = SettingsEngine.shared.toggleKeyOverlay() ? .on : .off
     }

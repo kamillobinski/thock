@@ -7,6 +7,7 @@ struct SoundSettingsView: View {
     @State private var disableModifierKeys = SettingsEngine.shared.isModifierKeySoundDisabled()
     @State private var ignoreRapidKeyEvents = SettingsEngine.shared.isIgnoreRapidKeyEventsEnabled()
     @State private var autoMuteOnMusicPlayback = SettingsEngine.shared.isAutoMuteOnMusicPlaybackEnabled()
+    @State private var autoMuteOnMicrophoneUse = SettingsEngine.shared.isAutoMuteOnMicrophoneUseEnabled()
     @State private var idleTimeoutSeconds = SettingsEngine.shared.getIdleTimeoutSeconds()
     @State private var audioBufferSize = SettingsEngine.shared.getAudioBufferSize()
     @State private var availableDevices: [AudioDeviceManager.AudioDevice] = []
@@ -174,6 +175,22 @@ struct SoundSettingsView: View {
                         )
                     )
                     
+                    if MicrophoneMonitor.isSupported {
+                        SettingsRowView(
+                            title: L10n.autoMuteOnMicrophoneUse,
+                            subtitle: L10n.autoMuteOnMicrophoneUseSubtitle,
+                            control: AnyView(
+                                Toggle(L10n.autoMuteOnMicrophoneUse, isOn: $autoMuteOnMicrophoneUse)
+                                    .toggleStyle(.switch)
+                                    .controlSize(.small)
+                                    .labelsHidden()
+                                    .onChange(of: autoMuteOnMicrophoneUse) { newValue in
+                                        SettingsEngine.shared.setAutoMuteOnMicrophoneUse(newValue)
+                                    }
+                            )
+                        )
+                    }
+
                     SettingsRowView(
                         title: L10n.autoEnableOnHeadphone,
                         subtitle: L10n.autoEnableOnHeadphoneSubtitle,
@@ -258,6 +275,7 @@ struct SoundSettingsView: View {
             disableModifierKeys = SettingsEngine.shared.isModifierKeySoundDisabled()
             ignoreRapidKeyEvents = SettingsEngine.shared.isIgnoreRapidKeyEventsEnabled()
             autoMuteOnMusicPlayback = SettingsEngine.shared.isAutoMuteOnMusicPlaybackEnabled()
+            autoMuteOnMicrophoneUse = SettingsEngine.shared.isAutoMuteOnMicrophoneUseEnabled()
             idleTimeoutSeconds = SettingsEngine.shared.getIdleTimeoutSeconds()
             audioBufferSize = SettingsEngine.shared.getAudioBufferSize()
         }
@@ -283,8 +301,8 @@ struct SoundSettingsView: View {
                         .foregroundColor(.secondary)
                         .accessibilityHidden(true)
 
-                    Slider(value: value, in: 0...1)
-                        .frame(width: 240)
+                    Slider(value: value, in: 0...1, step: 1.0 / 9.0)
+                        .frame(width: 140)
                         .accessibilityLabel(Text(title))
                         .accessibilityValue(Text(value.wrappedValue.formatted(.percent.precision(.fractionLength(0)))))
                         .onChange(of: value.wrappedValue, perform: onChange)
