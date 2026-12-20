@@ -150,11 +150,6 @@ class KeyboardEventTracker {
                     return Unmanaged.passUnretained(event)
                 }
                 
-                // Mute sound if music is playing and custom setting is enabled
-                if AudioMonitor.shared.isMusicAppPlaying && SettingsEngine.shared.isAutoMuteOnMusicPlaybackEnabled() {
-                    return Unmanaged.passUnretained(event)
-                }
-                
                 // The tap runs on the main run loop. Capture this event's keyboard before
                 // another device can type and before leaving Carbon's supported thread.
                 let layout = KeyLayout.Physical.fromKeyboardType(event.getIntegerValueField(.keyboardEventKeyboardType))
