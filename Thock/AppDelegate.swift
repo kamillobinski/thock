@@ -9,7 +9,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
     private var keyboardEventTracker: KeyboardEventTracker!
     private var mouseEventTracker: MouseEventTracker!
     private var permissionMonitor: DispatchSourceTimer?
-    private var accessibilityObserver: NSObjectProtocol?
     private var didCompleteOneTimeSetup = false
     
     // MARK: - App Lifecycle
@@ -29,7 +28,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
         }
         #endif
 
-        if AXIsProcessTrusted() {
+        if PermissionHelper.canListenToKeys() {
             continueAppInitialization()
         } else {
             menuBarController.setNeedsAuthorization(true)
@@ -100,36 +99,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
         let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
         timer.schedule(deadline: .now() + 1, repeating: 1.0)
         timer.setEventHandler { [weak self] in
-            guard let self, !Self.isAccessibilityGranted() else { return }
-            DispatchQueue.main.async { self.handlePermissionsRevoked() }
+            guard let self else { return }
+            if !PermissionHelper.canListenToKeys() {
+                DispatchQueue.main.async { self.handlePermissionsRevoked() }
+            } else if SettingsEngine.shared.isCleaningModeEnabled(), !PermissionHelper.isAccessibilityGranted() {
+                // Blocking keys needs Accessibility; keep playing sounds without it.
+                DispatchQueue.main.async { SettingsEngine.shared.setCleaningMode(false) }
+            }
         }
         timer.resume()
         permissionMonitor = timer
-
-        accessibilityObserver = DistributedNotificationCenter.default().addObserver(
-            forName: NSNotification.Name("com.apple.accessibility.api"), object: nil, queue: .main
-        ) { [weak self] _ in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                guard let self, self.permissionMonitor != nil, !Self.isAccessibilityGranted() else { return }
-                self.handlePermissionsRevoked()
-            }
-        }
-    }
-    
-    private static func isAccessibilityGranted() -> Bool {
-        guard AXIsProcessTrusted() else { return false }
-        var value: CFTypeRef?
-        let error = AXUIElementCopyAttributeValue(AXUIElementCreateSystemWide(), kAXFocusedApplicationAttribute as CFString, &value)
-        return error != .apiDisabled
     }
 
     private func handlePermissionsRevoked() {
         permissionMonitor?.cancel()
         permissionMonitor = nil
-        if let accessibilityObserver {
-            DistributedNotificationCenter.default().removeObserver(accessibilityObserver)
-            self.accessibilityObserver = nil
-        }
 
         SettingsEngine.shared.setCleaningMode(false)
         keyboardEventTracker?.stopTracking()
@@ -152,7 +136,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
     
     private func waitForPermissionsRestored() {
         DispatchQueue.global(qos: .utility).async {
-            while !Self.isAccessibilityGranted() {
+            while !PermissionHelper.canListenToKeys() {
                 Thread.sleep(forTimeInterval: 1.0)
             }
             DispatchQueue.main.async {
