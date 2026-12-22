@@ -28,7 +28,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
         }
         #endif
 
-        if PermissionHelper.isInputMonitoringGranted() {
+        if PermissionHelper.canListenToKeys() {
             continueAppInitialization()
         } else {
             menuBarController.setNeedsAuthorization(true)
@@ -100,7 +100,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
         timer.schedule(deadline: .now() + 1, repeating: 1.0)
         timer.setEventHandler { [weak self] in
             guard let self else { return }
-            if !PermissionHelper.isInputMonitoringGranted() {
+            if !PermissionHelper.canListenToKeys() {
                 DispatchQueue.main.async { self.handlePermissionsRevoked() }
             } else if SettingsEngine.shared.isCleaningModeEnabled(), !PermissionHelper.isAccessibilityGranted() {
                 // Blocking keys needs Accessibility; keep playing sounds without it.
@@ -136,7 +136,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
     
     private func waitForPermissionsRestored() {
         DispatchQueue.global(qos: .utility).async {
-            while !PermissionHelper.isInputMonitoringGranted() {
+            while !PermissionHelper.canListenToKeys() {
                 Thread.sleep(forTimeInterval: 1.0)
             }
             DispatchQueue.main.async {

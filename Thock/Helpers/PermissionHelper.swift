@@ -17,6 +17,17 @@ import CoreGraphics
 /// Override for apps without an assistive-technology designation.
 enum PermissionHelper {
 
+    // MARK: - Key sounds
+
+    /// Whether Thock may listen to key events. Input Monitoring is enough, and so is
+    /// Accessibility, the only permission Thock 1.24 and earlier asked for.
+    static func canListenToKeys(
+        inputMonitoring: () -> Bool = isInputMonitoringGranted,
+        accessibility: () -> Bool = isAccessibilityGranted
+    ) -> Bool {
+        inputMonitoring() || accessibility()
+    }
+
     // MARK: - Input Monitoring
 
     static func isInputMonitoringGranted() -> Bool {

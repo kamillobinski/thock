@@ -21,7 +21,7 @@ final class InputMonitoringPermissionWatcher {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "onboardingSimulateNoAccess") { return false }
         #endif
-        return PermissionHelper.isInputMonitoringGranted()
+        return PermissionHelper.canListenToKeys()
     }
 
     func requestAccess() {
