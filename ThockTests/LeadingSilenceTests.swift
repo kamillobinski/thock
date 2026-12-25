@@ -19,22 +19,42 @@ struct LeadingSilenceTests {
         Array(UnsafeBufferPointer(start: buffer.floatChannelData![channel], count: Int(buffer.frameLength)))
     }
 
-    @Test func dropsFramesBeforeTheAttack() {
-        // Two silent frames and a frame of noise below the threshold, then the attack starts in the right channel
-        let buffer = makeBuffer([[0, 0, 0.001, 0, 1, 0.5],
-                                 [0, 0, -0.001, 0.5, 1, 0.5]])
+    /// Frames kept before the attack at the 44.1 kHz these buffers use
+    private let fadeFrames = 44
+
+    @Test func keepsAFadeInBeforeTheAttack() {
+        // Noise below the threshold, then the attack starts in the right channel
+        let noise = [Float](repeating: 0.004, count: 200)
+        let buffer = makeBuffer([noise + [0, 1, 0.5], noise + [0.5, 1, 0.5]])
         LeadingSilence.trim(buffer)
-        #expect(samples(of: buffer, channel: 0) == [0, 1, 0.5])
-        #expect(samples(of: buffer, channel: 1) == [0.5, 1, 0.5])
+
+        let left = samples(of: buffer, channel: 0)
+        let right = samples(of: buffer, channel: 1)
+        #expect(left.count == fadeFrames + 3)
+        #expect(Array(left.suffix(3)) == [0, 1, 0.5])
+        #expect(Array(right.suffix(3)) == [0.5, 1, 0.5])
+
+        // The noise rises from silence to its recorded level just before the attack
+        let fade = left.prefix(fadeFrames)
+        #expect(fade.first == 0)
+        #expect(zip(fade, fade.dropFirst()).allSatisfy { $0 < $1 })
+        #expect(abs(fade[fadeFrames / 2] - 0.002) < 0.00001)
+        #expect(Array(right.prefix(fadeFrames)) == Array(fade))
     }
 
     @Test func measuresSilenceAgainstTheSoundsOwnPeak() {
         // The same sound at a hundredth of the level trims at the same frame
-        let buffer = makeBuffer([[0, 0, 0.00001, 0, 0.01, 0.005],
-                                 [0, 0, -0.00001, 0.005, 0.01, 0.005]])
+        let noise = [Float](repeating: 0.00004, count: 200)
+        let buffer = makeBuffer([noise + [0.005, 0.01, 0.005]])
         LeadingSilence.trim(buffer)
-        #expect(samples(of: buffer, channel: 0) == [0, 0.01, 0.005])
-        #expect(samples(of: buffer, channel: 1) == [0.005, 0.01, 0.005])
+        #expect(buffer.frameLength == AVAudioFrameCount(fadeFrames + 3))
+    }
+
+    @Test func leavesSoundsThatStartWithinTheFadeInAlone() {
+        let sound = [Float](repeating: 0.004, count: fadeFrames) + [1, 0.5]
+        let buffer = makeBuffer([sound])
+        LeadingSilence.trim(buffer)
+        #expect(samples(of: buffer, channel: 0) == sound)
     }
 
     @Test func keepsSoundsThatStartImmediately() {
