@@ -4,7 +4,7 @@ import SwiftUI
 struct PermissionRecoveryView: View {
     let onClose: () -> Void
 
-    @State private var permission = AccessibilityPermissionWatcher()
+    @State private var permission = InputMonitoringPermissionWatcher()
 
     static let windowSize = CGSize(width: 560, height: 460)
     private static let iconArtRatio: CGFloat = 0.805

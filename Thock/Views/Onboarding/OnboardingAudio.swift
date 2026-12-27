@@ -15,7 +15,7 @@ final class OnboardingAudio {
 
     private(set) var status: Status = .preparing
     private(set) var currentSoundpackId: UUID?
-    private(set) var isSystemTrackingActive = AXIsProcessTrusted()
+    private(set) var isSystemTrackingActive = PermissionHelper.canListenToKeys()
     private(set) var pendingDownloadBytes: Int?
     @ObservationIgnored let registry = SoundpackRegistryService()
     @ObservationIgnored private var prepareTask: Task<Void, Never>?

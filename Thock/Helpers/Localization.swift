@@ -2120,16 +2120,16 @@ struct L10n {
 
     static var onboardingAccessTitle: String {
         switch lang {
-        case .english: return "Allow Accessibility access"
-        case .spanish: return "Permitir acceso de Accesibilidad"
-        case .french: return "Autoriser l'accès Accessibilité"
-        case .chinese: return "允许辅助功能访问"
-        case .japanese: return "アクセシビリティへのアクセスを許可"
-        case .german: return "Bedienungshilfen-Zugriff erlauben"
-        case .vietnamese: return "Cho phép quyền Trợ năng"
-        case .italian: return "Consenti l'accesso Accessibilità"
-        case .portuguese: return "Permitir acesso de Acessibilidade"
-        case .russian: return "Разрешите универсальный доступ"
+        case .english: return "Allow Input Monitoring access"
+        case .spanish: return "Permitir la monitorización de entrada"
+        case .french: return "Autoriser la surveillance de l'entrée"
+        case .chinese: return "允许输入监控"
+        case .japanese: return "入力監視を許可"
+        case .german: return "Eingabeüberwachung erlauben"
+        case .vietnamese: return "Cho phép quyền Giám sát đầu vào"
+        case .italian: return "Consenti il monitoraggio input"
+        case .portuguese: return "Permitir o Monitoramento de Entrada"
+        case .russian: return "Разрешите мониторинг ввода"
         }
     }
 
@@ -2165,16 +2165,16 @@ struct L10n {
 
     static var onboardingAccessPath: String {
         switch lang {
-        case .english: return "Privacy & Security › Accessibility"
-        case .spanish: return "Privacidad y seguridad › Accesibilidad"
-        case .french: return "Confidentialité et sécurité › Accessibilité"
-        case .chinese: return "隐私与安全性 › 辅助功能"
-        case .japanese: return "プライバシーとセキュリティ › アクセシビリティ"
-        case .german: return "Datenschutz & Sicherheit › Bedienungshilfen"
-        case .vietnamese: return "Quyền riêng tư & Bảo mật › Trợ năng"
-        case .italian: return "Privacy e sicurezza › Accessibilità"
-        case .portuguese: return "Privacidade e Segurança › Acessibilidade"
-        case .russian: return "Конфиденциальность и безопасность › Универсальный доступ"
+        case .english: return "Privacy & Security › Input Monitoring"
+        case .spanish: return "Privacidad y seguridad › Monitorización de entrada"
+        case .french: return "Confidentialité et sécurité › Surveillance de l'entrée"
+        case .chinese: return "隐私与安全性 › 输入监控"
+        case .japanese: return "プライバシーとセキュリティ › 入力監視"
+        case .german: return "Datenschutz & Sicherheit › Eingabeüberwachung"
+        case .vietnamese: return "Quyền riêng tư & Bảo mật › Giám sát đầu vào"
+        case .italian: return "Privacy e sicurezza › Monitoraggio input"
+        case .portuguese: return "Privacidade e Segurança › Monitoramento de Entrada"
+        case .russian: return "Конфиденциальность и безопасность › Мониторинг ввода"
         }
     }
 

@@ -124,13 +124,15 @@ final class KeyOverlayManager {
     /// while the "hud" display mode is active.
     func toggleControlBar() {
         guard SettingsEngine.shared.keyOverlayMode() == "keyboard" else { return }
-        if controlPanel?.isVisible == true {
+        if isControlBarVisible {
             hideControlBar()
         } else {
             showControlBar()
         }
     }
     
+    var isControlBarVisible: Bool { controlPanel?.isVisible == true }
+
     func showControlBar() {
         // Control bar only makes sense with the keyboard visible.
         if panel == nil || panel?.isVisible == false {
@@ -162,16 +164,9 @@ final class KeyOverlayManager {
     private func installControlBarEventMonitors() {
         removeControlBarEventMonitors()
         
-        if let keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
-            if event.keyCode == 53 { // Esc
-                DispatchQueue.main.async { self?.hideControlBar() }
-            }
-        }) {
-            controlBarEventMonitors.append(keyMonitor)
-        }
-
-        // Global monitors miss events delivered to our own app (e.g. the
-        // settings window is focused), so listen locally for Esc as well.
+        // Esc in other apps arrives through the keyboard event tap (handleKeyEvent),
+        // because a global key monitor needs Accessibility. Listen locally as well so
+        // Esc still works in our own windows when the tap isn't running.
         if let localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { [weak self] event in
             if event.keyCode == 53 { // Esc
                 self?.hideControlBar()
@@ -270,6 +265,9 @@ final class KeyOverlayManager {
 
     /// Called from the keyboard event tap (main run loop).
     func handleKeyEvent(keyCode: Int64, isKeyDown: Bool) {
+        if isKeyDown, keyCode == 53, isControlBarVisible { // Esc
+            hideControlBar()
+        }
         // Skip updates while hidden (e.g. the other display mode is active).
         guard let panel = panel, panel.isVisible else { return }
         if isKeyDown {
