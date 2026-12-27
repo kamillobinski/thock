@@ -30,7 +30,10 @@ final class SoundManager {
     private var audioQueueGeneration: UInt64 = 0 // Incremented on each reinitialization to detect stale references
     private var initRetryCount: Int = 0
     private var idleTimeoutTimer: DispatchSourceTimer?
-    private let timerLock = NSLock()
+    private var idleDeadline = DispatchTime.now() // When idleTimeoutTimer fires
+    private let timerLock = NSLock() // Protects idleTimeoutTimer and idleDeadline
+    /// How long an early wake keeps the output running when no key follows
+    private static let earlyWakeSeconds: TimeInterval = 3
     private let queueStateLock = NSLock() // Protects outputUnit, isQueueRunning, isReady, initRetryCount and audioQueueGeneration
     
     private let playbackRecovery = PlaybackRecoveryGuard()
@@ -488,8 +491,14 @@ final class SoundManager {
             return
         }
         
+        scheduleIdleStop(at: .now() + timeoutSeconds)
+    }
+    
+    private func scheduleIdleStop(at deadline: DispatchTime) {
+        idleTimeoutTimer?.cancel()
+        idleDeadline = deadline
         let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
-        timer.schedule(deadline: .now() + timeoutSeconds, repeating: .never)
+        timer.schedule(deadline: deadline, repeating: .never)
         timer.setEventHandler { [weak self] in
             self?.stopQueueIfIdle()
         }
@@ -504,6 +513,27 @@ final class SoundManager {
         idleTimeoutTimer?.cancel()
         idleTimeoutTimer = nil
         setupIdleTimeoutTimer()
+    }
+    
+    /// Starts the output ahead of a likely key press, or keeps it running a little longer.
+    /// Never shortens the time a real sound asked for.
+    func wakeOutput() {
+        guard !isAutoMuted else { return }
+        audioLifecycleLock.lock()
+        defer { audioLifecycleLock.unlock() }
+        queueStateLock.lock()
+        let ready = isReady
+        let wasRunning = isQueueRunning
+        queueStateLock.unlock()
+        
+        let timeoutSeconds = SettingsEngine.shared.getIdleTimeoutSeconds()
+        guard ready, timeoutSeconds > 0 else { return }
+        if !wasRunning { restartQueue() }
+        
+        let deadline = DispatchTime.now() + min(timeoutSeconds, Self.earlyWakeSeconds)
+        timerLock.lock()
+        defer { timerLock.unlock() }
+        if !wasRunning || deadline > idleDeadline { scheduleIdleStop(at: deadline) }
     }
     
     private func stopQueueIfIdle() {
@@ -541,8 +571,7 @@ final class SoundManager {
             }
             queueStateLock.unlock()
             
-            let timeoutSeconds = SettingsEngine.shared.getIdleTimeoutSeconds()
-            Logger.audio.info("Audio queue stopped after \(timeoutSeconds)s idle")
+            Logger.audio.info("Audio queue stopped after idle timeout")
         } else {
             Logger.audio.error("Failed to stop audio queue: \(status)")
         }
