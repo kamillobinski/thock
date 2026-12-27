@@ -34,6 +34,9 @@ final class SoundManager {
     private let timerLock = NSLock() // Protects idleTimeoutTimer and idleDeadline
     /// How long an early wake keeps the output running when no key follows
     private static let earlyWakeSeconds: TimeInterval = 3
+    /// Early wakes allowed in a row without a key, so clicking around can't keep the output on
+    private static let maximumEarlyWakes = 10
+    private var earlyWakesSinceKey = 0 // Guarded by audioLifecycleLock
     private let queueStateLock = NSLock() // Protects outputUnit, isQueueRunning, isReady, initRetryCount and audioQueueGeneration
     
     private let playbackRecovery = PlaybackRecoveryGuard()
@@ -527,7 +530,8 @@ final class SoundManager {
         queueStateLock.unlock()
         
         let timeoutSeconds = SettingsEngine.shared.getIdleTimeoutSeconds()
-        guard ready, timeoutSeconds > 0 else { return }
+        guard ready, timeoutSeconds > 0, earlyWakesSinceKey < Self.maximumEarlyWakes else { return }
+        earlyWakesSinceKey += 1
         if !wasRunning { restartQueue() }
         
         let deadline = DispatchTime.now() + min(timeoutSeconds, Self.earlyWakeSeconds)
@@ -986,6 +990,7 @@ final class SoundManager {
         // Keep the readiness check, restart, and voice admission atomic with idle stop/replacement.
         audioLifecycleLock.lock()
         defer { audioLifecycleLock.unlock() }
+        earlyWakesSinceKey = 0
         queueStateLock.lock()
         let ready = isReady
         queueStateLock.unlock()
