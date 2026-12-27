@@ -642,7 +642,7 @@ class MenuBarController {
         openSettingsWindow()
     }
     
-    private func openSettingsWindow() {
+    func openSettingsWindow() {
         // Check if settings window already exists
         if let existingWindow = NSApplication.shared.windows.first(where: { $0.contentView is NSHostingView<SettingsView> }) {
             existingWindow.makeKeyAndOrderFront(nil)

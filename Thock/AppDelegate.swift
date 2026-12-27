@@ -37,6 +37,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
         }
     }
     
+    /// Opening Thock while it is already running shows Settings, so the app can still be
+    /// reached when macOS hides its menu bar icon.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        // Onboarding and permission windows go first. The key overlay is a panel and doesn't count.
+        let isShowingWindow = sender.windows.contains { $0.isVisible && $0.canBecomeMain }
+        if !isShowingWindow { menuBarController.openSettingsWindow() }
+        return isShowingWindow
+    }
+    
     func applicationWillTerminate(_ notification: Notification) {
         permissionMonitor?.cancel()
         keyboardEventTracker?.stopTracking()
