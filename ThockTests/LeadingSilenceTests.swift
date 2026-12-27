@@ -42,6 +42,24 @@ struct LeadingSilenceTests {
         #expect(Array(right.prefix(fadeFrames)) == Array(fade))
     }
 
+    @Test func dropsTheQuietLeadInBeforeTheHit() {
+        // A key rustling on its way down, well above silence, then the hit
+        let rustle = (0..<1000).map { Float($0 % 2 == 0 ? 0.15 : -0.15) }
+        let buffer = makeBuffer([rustle + [1, 0.5]])
+        LeadingSilence.trim(buffer)
+        #expect(buffer.frameLength == AVAudioFrameCount(fadeFrames + 2))
+        #expect(Array(samples(of: buffer, channel: 0).suffix(2)) == [1, 0.5])
+    }
+
+    @Test func keepsAnEarlyClickBeforeTheHit() {
+        // A clicky switch clicks at a fifth of the level of the hit that follows
+        let silence = [Float](repeating: 0, count: 200)
+        let click: [Float] = [0.2, -0.2] + [Float](repeating: 0.05, count: 300)
+        let buffer = makeBuffer([silence + click + [1, 0.5]])
+        LeadingSilence.trim(buffer)
+        #expect(Array(samples(of: buffer, channel: 0).dropFirst(fadeFrames)) == click + [1, 0.5])
+    }
+
     @Test func measuresSilenceAgainstTheSoundsOwnPeak() {
         // The same sound at a hundredth of the level trims at the same frame
         let noise = [Float](repeating: 0.00004, count: 200)
