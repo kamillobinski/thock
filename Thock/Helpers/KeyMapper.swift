@@ -33,7 +33,7 @@ struct KeyMapper {
         47: ".", 44: "/", 42: "\\", 50: "`",
         
         // MODIFIERS
-        48: "tab", 49: "space", 51: "del", 53: "esc", 57: "capsLock",
+        48: "tab", 49: "space", 51: "backspace", 53: "esc", 57: "capsLock",
         59: "ctrlLeft", 63: "fn",
         36: "enter", 76: "enter",
         54: "command", 55: "command",

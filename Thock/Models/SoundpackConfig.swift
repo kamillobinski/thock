@@ -5,6 +5,14 @@ struct SoundpackConfig: Decodable {
     let metadata: SoundpackConfigMetadata
     let license: License
     let sounds: [String: KeySound]
+    
+    /// The sound for a key, or the default sound if the soundpack has none for it.
+    /// Soundpacks name the backspace key either "backspace" or "del".
+    func sound(for key: String) -> KeySound? {
+        return sounds[key]
+        ?? (key == "backspace" ? sounds["del"] : nil)
+        ?? sounds[KeyMapper.keyCodeNotFound]
+    }
 }
 
 struct SoundpackConfigMetadata: Decodable {
