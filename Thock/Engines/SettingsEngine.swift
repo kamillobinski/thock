@@ -43,6 +43,17 @@ final class SettingsEngine {
         NotificationCenter.default.post(name: .settingsDidChange, object: nil)
     }
     
+    // MARK: - Shortcut Sound
+    
+    func isMuteShortcutsEnabled() -> Bool {
+        return SettingsManager.shared.muteShortcuts
+    }
+    
+    func setMuteShortcuts(_ enabled: Bool) {
+        SettingsManager.shared.muteShortcuts = enabled
+        NotificationCenter.default.post(name: .settingsDidChange, object: nil)
+    }
+    
     // MARK: - Cleaning Mode
 
     /// Accessibility check and request used by cleaning mode. Tests replace

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Testing
 @testable import Thock
 
@@ -36,5 +37,38 @@ struct KeyboardEventTrackerTests {
         #expect(tracker.isRapid(keyCode: 1, isKeyDown: false, at: 1100))
         #expect(!tracker.isRapid(keyCode: 1, isKeyDown: true, at: 1500))
         #expect(!tracker.isRapid(keyCode: 1, isKeyDown: false, at: 1600))
+    }
+
+    @Test(arguments: [CGEventFlags.maskCommand, .maskControl, [.maskCommand, .maskShift]])
+    func shortcutsAreMuted(flags: CGEventFlags) {
+        let tracker = KeyboardEventTracker()
+        #expect(tracker.isShortcut(keyCode: 8, isKeyDown: true, flags: flags))
+        #expect(tracker.isShortcut(keyCode: 8, isKeyDown: false, flags: flags))
+    }
+
+    @Test(arguments: [CGEventFlags(), .maskShift, .maskAlternate, .maskAlphaShift, .maskSecondaryFn])
+    func typingIsNotAShortcut(flags: CGEventFlags) {
+        let tracker = KeyboardEventTracker()
+        #expect(!tracker.isShortcut(keyCode: 8, isKeyDown: true, flags: flags))
+        #expect(!tracker.isShortcut(keyCode: 8, isKeyDown: false, flags: flags))
+    }
+
+    @Test func shortcutReleaseIsMutedWhicheverKeyIsLetGoFirst() {
+        let tracker = KeyboardEventTracker()
+        #expect(tracker.isShortcut(keyCode: 8, isKeyDown: true, flags: .maskCommand))
+        // Command is already up when C is let go
+        #expect(tracker.isShortcut(keyCode: 8, isKeyDown: false, flags: []))
+        #expect(!tracker.isShortcut(keyCode: 8, isKeyDown: true, flags: []))
+    }
+
+    @Test func releaseStillSoundsWhenCommandGoesDownAfterThePress() {
+        let tracker = KeyboardEventTracker()
+        #expect(!tracker.isShortcut(keyCode: 8, isKeyDown: true, flags: []))
+        #expect(!tracker.isShortcut(keyCode: 8, isKeyDown: false, flags: .maskCommand))
+    }
+
+    @Test func modifiersKeepTheirOwnSetting() {
+        let tracker = KeyboardEventTracker()
+        #expect(!tracker.isShortcut(keyCode: 55, isKeyDown: true, flags: .maskCommand))
     }
 }

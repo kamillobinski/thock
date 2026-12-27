@@ -386,6 +386,36 @@ struct L10n {
         }
     }
     
+    static var muteShortcuts: String {
+        switch lang {
+        case .english: return "Mute keyboard shortcuts"
+        case .spanish: return "Silenciar atajos de teclado"
+        case .french: return "Couper le son des raccourcis clavier"
+        case .chinese: return "快捷键静音"
+        case .japanese: return "キーボードショートカットをミュート"
+        case .german: return "Tastaturkurzbefehle stummschalten"
+        case .vietnamese: return "Tắt âm phím tắt"
+        case .italian: return "Silenzia le abbreviazioni da tastiera"
+        case .portuguese: return "Silenciar atalhos de teclado"
+        case .russian: return "Отключать звук для сочетаний клавиш"
+        }
+    }
+    
+    static var muteShortcutsSubtitle: String {
+        switch lang {
+        case .english: return "Mute keys pressed while Cmd or Ctrl is held (Cmd+C, Ctrl+A, etc.)"
+        case .spanish: return "Silenciar las teclas pulsadas con Cmd o Ctrl (Cmd+C, Ctrl+A, etc.)"
+        case .french: return "Couper le son des touches pressées avec Cmd ou Ctrl (Cmd+C, Ctrl+A, etc.)"
+        case .chinese: return "按住 Cmd 或 Ctrl 时按下的键静音（Cmd+C、Ctrl+A 等）"
+        case .japanese: return "CmdまたはCtrlを押しながら押したキーをミュート（Cmd+C、Ctrl+Aなど）"
+        case .german: return "Tasten stummschalten, die mit Cmd oder Ctrl gedrückt werden (Cmd+C, Ctrl+A usw.)"
+        case .vietnamese: return "Tắt âm các phím nhấn cùng Cmd hoặc Ctrl (Cmd+C, Ctrl+A, v.v.)"
+        case .italian: return "Silenzia i tasti premuti insieme a Cmd o Ctrl (Cmd+C, Ctrl+A, ecc.)"
+        case .portuguese: return "Silencia as teclas pressionadas com Cmd ou Ctrl (Cmd+C, Ctrl+A etc.)"
+        case .russian: return "Отключать звук клавиш, нажатых вместе с Cmd или Ctrl (Cmd+C, Ctrl+A и т. д.)"
+        }
+    }
+    
     static var ignoreRapidKeys: String {
         switch lang {
         case .english: return "Ignore rapid key events"
