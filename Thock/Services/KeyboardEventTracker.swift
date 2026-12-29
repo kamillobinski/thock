@@ -15,6 +15,8 @@ class KeyboardEventTracker {
     private var lastEventTime: Double = 0
     /// Keys whose press the rapid-event filter muted, so their release is muted too
     private var rapidKeys: Set<Int64> = []
+    /// Keys whose press was muted as part of a shortcut, so their release is muted too
+    private var shortcutKeys: Set<Int64> = []
     private var tapReEnableCount = 0
     
     /// Receives every key transition (keyCode, isKeyDown) for visual display,
@@ -145,6 +147,11 @@ class KeyboardEventTracker {
                 
                 guard let action = soundAction else { return Unmanaged.passUnretained(event) }
                 
+                if SettingsEngine.shared.isMuteShortcutsEnabled(),
+                   tracker.isShortcut(keyCode: action.keyCode, isKeyDown: action.isKeyDown, flags: event.flags) {
+                    return Unmanaged.passUnretained(event)
+                }
+                
                 if SettingsEngine.shared.isIgnoreRapidKeyEventsEnabled(),
                    tracker.isRapid(keyCode: action.keyCode, isKeyDown: action.isKeyDown, at: tracker.currentTime()) {
                     return Unmanaged.passUnretained(event)
@@ -203,6 +210,20 @@ class KeyboardEventTracker {
             return false
         }
         rapidKeys.insert(keyCode)
+        return true
+    }
+    
+    /// Decides whether "Mute keyboard shortcuts" mutes a key transition: a key pressed while Command
+    /// or Control is held. Shift and Option also type characters, so they don't count, and the
+    /// modifiers have their own setting. A release is muted only when its own press was, whichever
+    /// key of the shortcut is let go first.
+    func isShortcut(keyCode: Int64, isKeyDown: Bool, flags: CGEventFlags) -> Bool {
+        guard isKeyDown else { return shortcutKeys.remove(keyCode) != nil }
+        guard modifierMask(for: keyCode) == nil, !flags.isDisjoint(with: [.maskCommand, .maskControl]) else {
+            shortcutKeys.remove(keyCode)
+            return false
+        }
+        shortcutKeys.insert(keyCode)
         return true
     }
     

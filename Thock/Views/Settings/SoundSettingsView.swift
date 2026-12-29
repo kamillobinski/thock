@@ -5,6 +5,7 @@ struct SoundSettingsView: View {
     @State private var keyboardVolume = Double(SettingsEngine.shared.getKeyboardVolume())
     @State private var mouseVolume = Double(SettingsEngine.shared.getMouseVolume())
     @State private var disableModifierKeys = SettingsEngine.shared.isModifierKeySoundDisabled()
+    @State private var muteShortcuts = SettingsEngine.shared.isMuteShortcutsEnabled()
     @State private var ignoreRapidKeyEvents = SettingsEngine.shared.isIgnoreRapidKeyEventsEnabled()
     @State private var autoMuteOnMusicPlayback = SettingsEngine.shared.isAutoMuteOnMusicPlaybackEnabled()
     @State private var autoMuteOnMicrophoneUse = SettingsEngine.shared.isAutoMuteOnMicrophoneUseEnabled()
@@ -143,6 +144,20 @@ struct SoundSettingsView: View {
                                 .labelsHidden()
                                 .onChange(of: disableModifierKeys) { newValue in
                                     SettingsEngine.shared.setModifierKeySound(newValue)
+                                }
+                        )
+                    )
+                    
+                    SettingsRowView(
+                        title: L10n.muteShortcuts,
+                        subtitle: L10n.muteShortcutsSubtitle,
+                        control: AnyView(
+                            Toggle(L10n.muteShortcuts, isOn: $muteShortcuts)
+                                .toggleStyle(.switch)
+                                .controlSize(.small)
+                                .labelsHidden()
+                                .onChange(of: muteShortcuts) { newValue in
+                                    SettingsEngine.shared.setMuteShortcuts(newValue)
                                 }
                         )
                     )

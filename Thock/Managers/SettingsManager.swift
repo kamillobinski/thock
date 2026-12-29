@@ -6,6 +6,7 @@ final class SettingsManager {
     static let shared = SettingsManager()
     static let defaultOpenAtLogin: Bool = false
     static let defaultDisableModifierKeys: Bool = false
+    static let defaultMuteShortcuts: Bool = false
     static let defaultIgnoreRapidKeyEvents: Bool = false
     static let defaultAutoMuteOnMusicPlayback: Bool = false
     static let defaultAutoMuteOnMicrophoneUse: Bool = false
@@ -43,6 +44,12 @@ final class SettingsManager {
     var disableModifierKeys: Bool {
         get { UserDefaults.disableModifierKeys }
         set { UserDefaults.disableModifierKeys = newValue }
+    }
+    
+    /// Whether keys pressed with Command or Control held should be ignored in sound playback.
+    var muteShortcuts: Bool {
+        get { UserDefaults.muteShortcuts }
+        set { UserDefaults.muteShortcuts = newValue }
     }
     
     /// Whether to filter out key events that occur too rapidly in succession.
@@ -188,6 +195,7 @@ private extension UserDefaults {
     private enum Keys {
         static let openAtLogin = "openAtLogin"
         static let disableModifierKeys = "disableModifierKeys"
+        static let muteShortcuts = "muteShortcuts"
         static let ignoreRapidKeyEvents = "ignoreRapidKeyEvents"
         static let autoMuteOnMusicPlayback = "autoMuteOnMusicPlayback"
         static let autoMuteOnMicrophoneUse = "autoMuteOnMicrophoneUse"
@@ -233,6 +241,18 @@ private extension UserDefaults {
         }
         set {
             standard.set(newValue, forKey: Keys.disableModifierKeys)
+        }
+    }
+    
+    static var muteShortcuts: Bool {
+        get {
+            if standard.object(forKey: Keys.muteShortcuts) == nil {
+                return SettingsManager.defaultMuteShortcuts
+            }
+            return standard.bool(forKey: Keys.muteShortcuts)
+        }
+        set {
+            standard.set(newValue, forKey: Keys.muteShortcuts)
         }
     }
     
