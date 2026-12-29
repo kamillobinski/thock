@@ -24,15 +24,11 @@ class SoundpackConfigManager {
     }
     
     func getKeyDownSounds(for key: String) -> [String] {
-        return keyboardConfig?.sounds[key]?.down
-        ?? keyboardConfig?.sounds[KeyMapper.keyCodeNotFound]?.down
-        ?? []
+        return keyboardConfig?.sound(for: key)?.down ?? []
     }
     
     func getKeyUpSounds(for key: String) -> [String] {
-        return keyboardConfig?.sounds[key]?.up
-        ?? keyboardConfig?.sounds[KeyMapper.keyCodeNotFound]?.up
-        ?? []
+        return keyboardConfig?.sound(for: key)?.up ?? []
     }
     
     // MARK: - Mouse
