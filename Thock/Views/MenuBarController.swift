@@ -127,6 +127,7 @@ class MenuBarController {
         
         addToggleMenuItem()
         if needsAuthorization { addAuthorizeMenuItem() }
+        if SecureInput.isActive { addSecureInputMenuItem() }
         addVolumeSliderItem()
         addPitchButtonRowItem()
         addSoundpacksMenu()
@@ -146,6 +147,13 @@ class MenuBarController {
         let docsItem = NSMenuItem(title: L10n.openDocs, action: #selector(openPermissionsDocs), keyEquivalent: "")
         docsItem.target = self
         menu.addItem(docsItem)
+        menu.addItem(NSMenuItem.separator())
+    }
+    
+    private func addSecureInputMenuItem() {
+        let item = NSMenuItem(title: L10n.keysBlocked(by: SecureInput.appName), action: nil, keyEquivalent: "").disabled()
+        item.toolTip = L10n.keysBlockedTooltip
+        menu.addItem(item)
         menu.addItem(NSMenuItem.separator())
     }
     
@@ -502,6 +510,7 @@ class MenuBarController {
     // MARK: - StatusBarItem Click Handlers
     
     private func handleLeftClick(sender: NSStatusBarButton) {
+        setupMenu() // Secure Input can turn on or off at any time
         statusBarItem.menu = self.menu
         sender.performClick(nil)
         statusBarItem.menu = nil

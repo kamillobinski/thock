@@ -1440,6 +1440,36 @@ struct L10n {
         }
     }
     
+    static func keysBlocked(by app: String?) -> String {
+        switch lang {
+        case .english: return "⚠️ \(app ?? "Another app") is blocking key sounds"
+        case .spanish: return "⚠️ \(app ?? "Otra app") está bloqueando los sonidos de las teclas"
+        case .french: return "⚠️ \(app ?? "Une autre app") bloque les sons des touches"
+        case .chinese: return "⚠️ \(app ?? "其他应用") 正在阻止按键声音"
+        case .japanese: return "⚠️ \(app ?? "別のアプリ")がキーのサウンドをブロックしています"
+        case .german: return "⚠️ \(app ?? "Eine andere App") blockiert die Tastentöne"
+        case .vietnamese: return "⚠️ \(app ?? "Ứng dụng khác") đang chặn âm phím"
+        case .italian: return "⚠️ \(app ?? "Un'altra app") sta bloccando i suoni dei tasti"
+        case .portuguese: return "⚠️ \(app ?? "Outro app") está bloqueando os sons das teclas"
+        case .russian: return "⚠️ \(app ?? "Другое приложение") блокирует звуки клавиш"
+        }
+    }
+    
+    static var keysBlockedTooltip: String {
+        switch lang {
+        case .english: return "This app has Secure Input on, usually for a password field. macOS hides your keys from Thock until it is turned off. Modifier keys still make sounds."
+        case .spanish: return "Esta app tiene activada la entrada segura, normalmente por un campo de contraseña. macOS oculta las teclas a Thock hasta que se desactive. Las teclas modificadoras siguen sonando."
+        case .french: return "Cette app a activé la saisie sécurisée, généralement pour un champ de mot de passe. macOS masque les touches à Thock jusqu'à sa désactivation. Les touches de modification restent sonores."
+        case .chinese: return "该应用已开启安全输入，通常是因为密码框。关闭之前，macOS 不会让 Thock 看到按键。修饰键仍有声音。"
+        case .japanese: return "このアプリはセキュア入力をオンにしています（通常はパスワード欄）。オフになるまでmacOSはキー入力をThockに渡しません。修飾キーの音は鳴ります。"
+        case .german: return "Diese App hat die sichere Eingabe aktiviert, meist wegen eines Passwortfelds. Bis sie deaktiviert wird, verbirgt macOS die Tasten vor Thock. Modifikator-Tasten sind weiterhin zu hören."
+        case .vietnamese: return "Ứng dụng này đang bật chế độ nhập bảo mật, thường do ô mật khẩu. macOS ẩn các phím khỏi Thock cho đến khi chế độ này tắt. Phím chức năng vẫn có âm."
+        case .italian: return "Questa app ha attivato l'inserimento sicuro, di solito per un campo password. macOS nasconde i tasti a Thock finché non viene disattivato. I tasti modificatori suonano comunque."
+        case .portuguese: return "Este app ativou a entrada segura, geralmente por um campo de senha. O macOS oculta as teclas do Thock até ela ser desativada. As teclas modificadoras continuam com som."
+        case .russian: return "Это приложение включило безопасный ввод, обычно из-за поля пароля. Пока он включён, macOS скрывает нажатия от Thock. Клавиши-модификаторы продолжают звучать."
+        }
+    }
+    
     static var openDocs: String {
         switch lang {
         case .english: return "Open docs"
