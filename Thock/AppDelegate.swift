@@ -188,6 +188,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, MenuBarControllerDelegate {
         didCompleteOneTimeSetup = true
         setupGlobalShortcuts()
         setupSleepWakeMonitoring()
+        EarlyWake.start()
     }
     
     // MARK: - Migration
