@@ -1,15 +1,16 @@
 import AVFoundation
 import Accelerate
 
-/// Drops the dead air a recording carries before its attack, so a sound starts when its key does.
+/// Drops the dead air and quiet lead-in a recording carries before its attack, so a sound starts when its key does.
 enum LeadingSilence {
-    /// Samples quieter than this fraction of the sound's peak count as silence (-40 dB)
-    static let threshold: Float = 0.01
+    /// Samples quieter than this fraction of the sound's peak count as lead-in (-15 dB).
+    /// High enough to skip the rustle of a key on its way down, low enough to keep the early click of a clicky switch.
+    static let threshold: Float = 0.18
 
     /// Seconds kept before the attack and faded in, so the trimmed sound starts without a click
     static let fadeIn = 0.001
 
-    /// Removes the leading silence from a buffer in place, keeping a short fade-in before the attack.
+    /// Removes the lead-in from a buffer in place, keeping a short fade-in before the attack.
     /// Silent and empty buffers are left alone, and so are sounds that start within the fade-in.
     static func trim(_ buffer: AVAudioPCMBuffer) {
         guard let channels = buffer.floatChannelData else { return }
